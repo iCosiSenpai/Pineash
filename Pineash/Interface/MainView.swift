@@ -12,6 +12,7 @@ struct MainView: View {
     @State private var downloads = Downloads.this
     #if os(iOS)
         @State private var center = InstallCenter.this
+        @State private var installed = InstalledApps.this
     #endif
 
     var body: some View {
@@ -34,11 +35,29 @@ struct MainView: View {
             }
         #else
             tabs
+                // Up here because the rows that ask for them move to another
+                // section as soon as an app is installed or gone.
                 .sheet(item: $center.presented) { InstallSheet(manifest: $0) }
+                .alert(
+                    problemTitle,
+                    isPresented: Binding { installed.problem != nil } set: { if !$0 { installed.problem = nil } },
+                    presenting: installed.problem,
+                ) { _ in
+                    Button("OK") {}
+                } message: { problem in
+                    Text(problem.isInstalling ? "Try again in a moment." : "You can install it again from here.")
+                }
         #endif
     }
 
     #if os(iOS)
+        private var problemTitle: Text {
+            guard let problem = installed.problem else { return Text(verbatim: "") }
+            return problem.isInstalling
+                ? Text("iOS is still installing \(problem.appName)")
+                : Text("\(problem.appName) is no longer on this device")
+        }
+
         @ViewBuilder
         private var tabs: some View {
             if #available(iOS 18.0, *) {

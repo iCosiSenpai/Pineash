@@ -38,8 +38,7 @@ struct QuickInstallButton: View {
         if let flow, flow.phase != .idle, flow.phase != .readyToInstall {
             status(of: flow)
         } else if canInstall {
-            Button("Install") { install() }
-                .accessibilityLabel(Text("Install \(listing.package.software.name)"))
+            button
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
                 .font(.subheadline.weight(.semibold))
@@ -48,6 +47,15 @@ struct QuickInstallButton: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    private var button: some View {
+        #if os(iOS)
+            AppActionButton(package: candidate?.offer.package ?? listing.package) { install() }
+        #else
+            Button("Install") { install() }
+                .accessibilityLabel(Text("Install \(listing.package.software.name)"))
+        #endif
     }
 
     @ViewBuilder

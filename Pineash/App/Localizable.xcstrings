@@ -207,6 +207,38 @@
         }
       }
     },
+    "%@ is no longer on this device" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non è più su questo dispositivo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已不在此设备上"
+          }
+        }
+      }
+    },
+    "%@ is not on this device yet." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non è ancora su questo dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 尚未安装在此设备上。"
+          }
+        }
+      }
+    },
     "%@ opened correctly." : {
       "localizations" : {
         "it" : {
@@ -729,22 +761,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple 要求输入验证码。"
-          }
-        }
-      }
-    },
-    "Apple only opens %@ on a device that has used the account it was downloaded with. This is needed once per account." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple apre %@ solo su un dispositivo che ha usato l'account con cui è stata scaricata. Serve una volta sola per ogni account."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple 只允许在使用过下载账户的设备上打开 %@。每个账户只需操作一次。"
           }
         }
       }
@@ -1695,6 +1711,22 @@
         }
       }
     },
+    "Does iOS say it is already installed? Then you only have to open it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS dice che è già installata? Allora devi solo aprirla."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 提示已安装？那么直接打开即可。"
+          }
+        }
+      }
+    },
     "Download" : {
       "localizations" : {
         "en" : {
@@ -2556,6 +2588,22 @@
         }
       }
     },
+    "iOS is still installing %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS sta ancora installando %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 仍在安装 %@"
+          }
+        }
+      }
+    },
     "iOS only installs apps from a server it trusts. %@ created a certificate that exists only on this device and is valid only for this device." : {
       "localizations" : {
         "it" : {
@@ -3059,7 +3107,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "确定"
+            "value" : "好"
           }
         }
       }
@@ -3188,6 +3236,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此处仅列出通过 %@ 安装的 App。"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 %@"
           }
         }
       }
@@ -4996,6 +5076,22 @@
         }
       }
     },
+    "Try again in a moment." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova tra un momento."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请稍后再试。"
+          }
+        }
+      }
+    },
     "Turn it on, let the device restart and confirm." : {
       "localizations" : {
         "it" : {
@@ -5617,22 +5713,6 @@
         }
       }
     },
-    "With a free account apps work for 7 days, then %@ renews them. With a paid one, for a year." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con un account gratuito le app funzionano 7 giorni, poi %@ le rinnova. Con uno a pagamento, un anno."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用免费账户时 App 有效 7 天，之后由 %@ 续签；付费账户为一年。"
-          }
-        }
-      }
-    },
     "With a free account apps work for 7 days, then Xcode has to renew the permission. With a paid one they work for up to a year." : {
       "localizations" : {
         "it" : {
@@ -5697,18 +5777,18 @@
         }
       }
     },
-    "You can switch back to your usual account afterwards." : {
+    "You can install it again from here." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopo puoi tornare al tuo account abituale."
+            "value" : "Puoi installarla di nuovo da qui."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "之后可以切换回常用账户。"
+            "value" : "你可以在这里重新安装。"
           }
         }
       }

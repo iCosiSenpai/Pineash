@@ -20,6 +20,7 @@
         @State private var skipsCertificateCheck = false
         @State private var showsAuthorizationHelp = false
         @State private var assertion = BackgroundAssertion()
+        @State private var isMissing = false
 
         private var appName: String {
             manifest.package.software.name
@@ -32,6 +33,14 @@
         /// Closing now would interrupt the copy iOS is making.
         private var isTransferring: Bool {
             if case .sendingPayload = installer?.status {
+                return true
+            }
+            return false
+        }
+
+        /// iOS has the whole app and installs it on its own from here.
+        private var isHandedOver: Bool {
+            if case .completed(.success) = installer?.status {
                 return true
             }
             return false
@@ -79,6 +88,11 @@
                 await start()
             }
             .onDisappear { finish() }
+            .onChange(of: isHandedOver) { _, isHandedOver in
+                if isHandedOver {
+                    InstalledApps.this.remember(manifest.package)
+                }
+            }
         }
 
         // MARK: - Progress
@@ -115,7 +129,20 @@
                 }
             }
 
-            if case .completed(.success) = installer?.status {
+            if case .sendingManifest = installer?.status {
+                Section {
+                    Button("Open \(appName)") { openInstalled() }
+                    if isMissing {
+                        Text("\(appName) is not on this device yet.")
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                    }
+                } footer: {
+                    Text("Does iOS say it is already installed? Then you only have to open it.")
+                }
+            }
+
+            if isHandedOver {
                 Section {
                     DisclosureGroup("The app does not open?", isExpanded: $showsAuthorizationHelp) {
                         AuthorizationGuide(appName: appName, accountID: manifest.account.id)
@@ -125,6 +152,16 @@
         }
 
         // MARK: - Actions
+
+        /// The user may have installed this version before Pineash kept track.
+        private func openInstalled() {
+            guard InstalledApps.this.open(manifest.package) else {
+                isMissing = true
+                return
+            }
+            InstalledApps.this.remember(manifest.package)
+            dismiss()
+        }
 
         private func start() async {
             do {

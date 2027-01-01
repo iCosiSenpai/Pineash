@@ -17,7 +17,8 @@ struct PackageView: View {
     @State private var downloads = Downloads.this
     @State private var confirmingDelete = false
     #if os(iOS)
-        @State private var installing = false
+        @State private var installed = InstalledApps.this
+        @State private var showsAuthorizationHelp = false
     #endif
 
     private var software: Software {
@@ -49,13 +50,13 @@ struct PackageView: View {
         .navigationTitle(software.name)
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            .sheet(isPresented: $installing) { InstallSheet(manifest: manifest) }
         #endif
-            .confirmationDialog("Delete this download?", isPresented: $confirmingDelete) {
+            .alert("Delete this download?", isPresented: $confirmingDelete) {
                 Button("Delete", role: .destructive) {
                     downloads.delete(request: manifest)
                     dismiss()
                 }
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text("The app stays on your device if you already installed it.")
             }
@@ -77,19 +78,19 @@ struct PackageView: View {
     }
 
     #if os(iOS)
+        @ViewBuilder
         private var installSection: some View {
             Section {
-                Button {
-                    installing = true
-                } label: {
-                    Text("Install")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
+                AppActionButton(package: manifest.package) { InstallCenter.this.present(manifest) }
+                    .buttonStyle(.prominentRow)
+            }
+            Section {
+                if installed.state(of: manifest.package) == .installed {
+                    Button("Install Again") { InstallCenter.this.present(manifest) }
+                    DisclosureGroup("The app does not open?", isExpanded: $showsAuthorizationHelp) {
+                        AuthorizationGuide(appName: software.name, accountID: manifest.account.id)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
                 ShareLink(item: manifest.targetLocation) {
                     Label("Send to Another Device", systemImage: "square.and.arrow.up")
                 }

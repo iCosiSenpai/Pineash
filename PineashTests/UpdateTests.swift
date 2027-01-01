@@ -15,6 +15,16 @@ struct UpdateTests {
         #expect(VersionComparison.isNewer(candidate, than: current) == expected)
     }
 
+    @Test(arguments: [
+        (nil, "1.0", InstallState.notInstalled),
+        ("1.0", "1.0", .installed),
+        ("1.0", "1.1", .outdated),
+        ("2.0", "1.1", .installed),
+    ])
+    func tellsWhatIsLeftToDo(installed: String?, offered: String, expected: InstallState) {
+        #expect(InstallState(installed: installed, offered: offered) == expected)
+    }
+
     @Test func onlyTheNewestFinishedDownloadIsChecked() throws {
         let manifests = try [
             PackageManifest.sample(version: "1.9"),

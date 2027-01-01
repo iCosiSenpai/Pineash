@@ -148,26 +148,17 @@ struct ProductView: View {
                         Button("Cancel", role: .cancel) { flow.cancel() }
                     }
                 } else {
-                    Button {
-                        if let download, download.completed {
-                            center.present(download)
-                        } else {
-                            startFlow()
-                        }
-                    } label: {
-                        Text(download?.completed == true ? "Install" : "Download and Install")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    AppActionButton(package: package, needsDownload: download?.completed != true) { install() }
+                        .buttonStyle(.prominentRow)
                 }
             }
         }
 
-        private func startFlow() {
+        private func install() {
+            if let download, download.completed {
+                center.present(download)
+                return
+            }
             guard let accountID else { return }
             center.makeFlow(for: package.id).start(package, accountID: accountID)
         }

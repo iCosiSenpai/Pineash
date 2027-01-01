@@ -11,6 +11,7 @@ struct DownloadView: View {
     @State private var downloads = Downloads.this
     #if os(iOS)
         @State private var updates = UpdateCenter.this
+        @State private var installed = InstalledApps.this
     #endif
 
     var body: some View {
@@ -56,9 +57,21 @@ struct DownloadView: View {
                     }
                 }
                 let completed = downloads.manifests.filter(\.completed).sorted { $0.creation > $1.creation }
-                if !completed.isEmpty {
+                #if os(iOS)
+                    let waiting = completed.filter { installed.state(of: $0.package) != .installed }
+                    let onDevice = completed.filter { installed.state(of: $0.package) == .installed }
+                #else
+                    let waiting = completed
+                    let onDevice = [PackageManifest]()
+                #endif
+                if !waiting.isEmpty {
                     Section("Ready to Install") {
-                        ForEach(completed) { DownloadRow(manifest: $0) }
+                        ForEach(waiting) { DownloadRow(manifest: $0) }
+                    }
+                }
+                if !onDevice.isEmpty {
+                    Section("Installed") {
+                        ForEach(onDevice) { DownloadRow(manifest: $0) }
                     }
                 }
             }
@@ -75,7 +88,7 @@ struct DownloadRow: View {
     @State private var downloads = Downloads.this
     @State private var confirmingDelete = false
     #if os(iOS)
-        @State private var installing = false
+        @State private var installed = InstalledApps.this
     #endif
 
     var body: some View {
@@ -83,25 +96,34 @@ struct DownloadRow: View {
             AppRow(package: manifest.package, detail: detail) {
                 #if os(iOS)
                     if manifest.completed {
-                        Button("Install") { installing = true }
+                        AppActionButton(package: manifest.package) { InstallCenter.this.present(manifest) }
                             .buttonStyle(.bordered)
                             .buttonBorderShape(.capsule)
                     }
                 #endif
             }
         }
-        .contextMenu { actions }
+        .contextMenu {
+            #if os(iOS)
+                if manifest.completed, installed.state(of: manifest.package) == .installed {
+                    Button("Install Again", systemImage: "arrow.down.app") { InstallCenter.this.present(manifest) }
+                }
+            #endif
+            actions(inSwipe: false)
+        }
         #if os(iOS)
-            .swipeActions { actions }
-            .sheet(isPresented: $installing) { InstallSheet(manifest: manifest) }
+            .swipeActions(allowsFullSwipe: false) { actions(inSwipe: true) }
             .accessibilityActions {
                 if manifest.completed {
-                    Button("Install") { installing = true }
+                    AppActionButton(package: manifest.package) { InstallCenter.this.present(manifest) }
                 }
             }
         #endif
-            .confirmationDialog("Delete this download?", isPresented: $confirmingDelete) {
+            // An alert, because a dialog points at the row, which moves while
+            // the swipe closes.
+            .alert("Delete this download?", isPresented: $confirmingDelete) {
                 Button("Delete", role: .destructive) { downloads.delete(request: manifest) }
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text("The app stays on your device if you already installed it.")
             }
@@ -113,10 +135,12 @@ struct DownloadRow: View {
             : Text(manifest.statusText)
     }
 
-    private var actions: some View {
+    /// A destructive button in a swipe makes the list remove the row at once,
+    /// before the user confirmed anything, so there it is only coloured red.
+    private func actions(inSwipe: Bool) -> some View {
         ForEach(downloads.getAvailableActions(for: manifest).reversed(), id: \.self) { action in
             let label = downloads.getActionLabel(for: action)
-            Button(role: label.isDestructive ? .destructive : nil) {
+            Button(role: label.isDestructive && !inSwipe ? .destructive : nil) {
                 if action == .delete {
                     confirmingDelete = true
                 } else {
@@ -125,6 +149,7 @@ struct DownloadRow: View {
             } label: {
                 Label(label.title, systemImage: label.systemImage)
             }
+            .tint(label.isDestructive && inSwipe ? .red : nil)
         }
     }
 }
