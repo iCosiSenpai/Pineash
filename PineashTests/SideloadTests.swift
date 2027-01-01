@@ -31,15 +31,15 @@
             ]))
         }
 
-        private func plan(_ bundleID: String, extensions: [String] = [], _ profiles: [ProvisioningProfile]) -> SigningPlan? {
+        private func makePlan(_ bundleID: String, extensions: [String] = [], _ profiles: [ProvisioningProfile]) -> SigningPlan? {
             .make(bundleID: bundleID, extensionIDs: extensions, deviceUDID: Self.udid, profiles: profiles, identities: [Self.identity])
         }
 
         @Test func prefersTheProfileMadeForTheApp() throws {
             let profiles = try [Self.profile("*", days: 300), Self.profile("com.example.app"), Self.profile("com.example.app", days: 90)]
-            let plan = try #require(plan("com.example.app", profiles))
+            let plan = try #require(makePlan("com.example.app", profiles))
             #expect(plan.profile == profiles[2])
-            #expect(self.plan("com.example.other", profiles)?.profile == profiles[0])
+            #expect(makePlan("com.example.other", profiles)?.profile == profiles[0])
         }
 
         @Test func ignoresProfilesThatCannotWork() throws {
@@ -50,17 +50,17 @@
                 Self.profile("*", debuggable: false),
                 Self.profile("com.example.application"),
             ]
-            #expect(plan("com.example.app", useless) == nil)
+            #expect(makePlan("com.example.app", useless) == nil)
         }
 
         @Test func leavesOutExtensionsWithoutProfile() throws {
-            let plan = try #require(plan("com.example.app", extensions: ["com.example.app.share"], [Self.profile("com.example.app")]))
+            let plan = try #require(makePlan("com.example.app", extensions: ["com.example.app.share"], [Self.profile("com.example.app")]))
             #expect(plan.extensionProfiles.isEmpty)
         }
 
         @Test func expiresWithTheFirstProfile() throws {
             let share = try Self.profile("com.example.app.share", days: 5)
-            let plan = try #require(plan("com.example.app", extensions: ["com.example.app.share"], [Self.profile("com.example.app"), share]))
+            let plan = try #require(makePlan("com.example.app", extensions: ["com.example.app.share"], [Self.profile("com.example.app"), share]))
             #expect(plan.expirationDate == share.expirationDate)
         }
 

@@ -46,16 +46,8 @@ struct LogManagerHandler: LogHandler {
         set { metadata[key] = newValue }
     }
 
-    func log(
-        level: Logger.Level,
-        message: Logger.Message,
-        metadata _: Logger.Metadata?,
-        source _: String,
-        file _: String,
-        function _: String,
-        line _: UInt,
-    ) {
-        let text = "[\(level)] [\(label)] \(message)"
+    func log(event: LogEvent) {
+        let text = "[\(event.level)] [\(label)] \(event.message)"
         Swift.print(text)
         LogManager.shared.write(text)
     }
