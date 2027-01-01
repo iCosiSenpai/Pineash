@@ -92,7 +92,7 @@ And when iOS gets in the way, Pineash says what is missing and shows only the ne
 ### Mac
 
 <details open>
-<summary><b>Build it yourself</b> (recommended, two minutes)</summary>
+<summary><b>Build it yourself</b> (recommended)</summary>
 
 ```sh
 git clone https://github.com/iCosiSenpai/Pineash.git
@@ -135,27 +135,22 @@ To install apps **directly on the device**, iOS has to trust its certificate onc
 ## ⚙️ How it works
 
 ```mermaid
-flowchart LR
-    S([🔎 Search or paste a link]) --> A{Which account<br>sells it?}
-    A --> G[Add the free app<br>to the account]
-    G --> D[⬇️ Download from Apple<br>original signature]
-    D --> M{Where?}
-    M -- Mac --> C[Install over<br>cable or Wi-Fi]
-    M -- iPhone --> L[Local HTTPS server<br>127.0.0.1 only]
-    L --> I[iOS asks to confirm]
+flowchart TD
+    S([🔎 Search, or paste a link]) --> A[Pick the account that sells it<br>and add the free app to it]
+    A --> D[⬇️ Download from Apple<br>with its original signature]
+    F([📄 Your own IPA]) --> N[🔏 Sign it with<br>your certificate]
+    D -- on iPhone --> L[Local server on the device<br>iOS asks to confirm]
+    D -- from a Mac --> C[Install over cable or Wi-Fi]
+    N --> C
     C --> O{Does it open?}
     O -- yes --> Y([🍍 Done])
-    O -- locked --> W[Waits for you<br>to unlock]
-    O -- not authorized --> P[Opens the App Store<br>on the device]
+    O -- locked, or a new account --> W[Shows the one step left<br>and waits for you]
     W --> O
-    P --> O
-
-    F([📄 Your own IPA]) --> N[Sign with<br>your certificate] --> C
 
     classDef ember fill:#ff7a2f,stroke:#22121a,color:#fff
     classDef ash fill:#3a2d2f,stroke:#ffb347,color:#fff
     class S,F,Y ember
-    class A,G,D,M,C,L,I,O,W,P,N ash
+    class A,D,N,L,C,O,W ash
 ```
 
 | | iPhone and iPad | Mac |
@@ -185,7 +180,7 @@ Found a hole? [Report it privately](https://github.com/iCosiSenpai/Pineash/secur
 <details>
 <summary><b>An app installs but does not open. Why?</b></summary>
 
-Apple authorizes a device once per account. In the App Store on the device, sign in with the account that downloaded the app and download any free app. Then you can switch back. On a Mac, Pineash notices and continues on its own.
+It is the first app you install with that account on this device, and Apple has to authorize it once. In the App Store on the device, sign in with that account and download any free app. From then on its apps open normally, even if you switch back to another account. On a Mac, Pineash notices and continues on its own.
 
 </details>
 
@@ -233,7 +228,7 @@ Ideas, translations and fixes are welcome: start from [CONTRIBUTING.md](CONTRIBU
 
 To [Lakr Aream](https://github.com/Lakr233) and everyone who built [Asspp](https://github.com/Lakr233/Asspp) and [ApplePackage](https://github.com/Lakr233/ApplePackage): Pineash stands on their work, and the pineapple was their idea. To [ipatool](https://github.com/majd/ipatool), which opened the road.
 
-The code is under the [MIT License](LICENSE). The logo and the banner were made with [Recraft](https://www.recraft.ai) and have [their own terms](LICENSE-ARTWORK.md).
+The code is under the [MIT License](LICENSE). The logo and the banner were made with [Recraft](https://www.recraft.ai) and have [their own terms](Resources/Readme/ARTWORK.md).
 
 Not affiliated with Apple. App Store, iPhone, iPad and Mac are trademarks of Apple Inc.
 
