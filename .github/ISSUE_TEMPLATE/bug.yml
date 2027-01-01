@@ -1,0 +1,44 @@
+name: Something does not work
+description: Report a bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove e-mail addresses, device identifiers and passwords before posting. Screenshots can hide accounts with **Settings › Hide Account Details**.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Search for …
+        2. Tap Install
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where do you run Pineash?
+      options: [iPhone, iPad, Mac]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: Pineash 1.0.0, iOS 27.2.1, macOS 27.3
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Settings › Advanced › Logs. Passwords and tokens are never written there, but read them before posting.
+      render: text

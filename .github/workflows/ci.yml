@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check store protocol and translations
+        run: bash Resources/Scripts/check.downloads.sh
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          touch Configuration/Developer.xcconfig
+          xcodebuild -workspace Pineash.xcworkspace -scheme Pineash -destination 'platform=macOS,arch=arm64' \
+            -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO test | xcbeautify --renderer github-actions
+
+  package:
+    name: Package (${{ matrix.platform }})
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ios
+            file: Pineash-unsigned.ipa
+          - platform: macos
+            file: Pineash-macOS.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build without any developer identity
+        run: Resources/Scripts/build.release.sh ${{ matrix.platform }} "$RUNNER_TEMP/${{ matrix.file }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ runner.temp }}/${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 14

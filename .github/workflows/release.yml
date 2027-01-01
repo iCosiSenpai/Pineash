@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches the app's version
+        run: |
+          version=$(sed -n 's/^MARKETING_VERSION = //p' Configuration/Version.xcconfig)
+          test "$GITHUB_REF_NAME" = "v$version"
+      - name: Build the iPhone and iPad package
+        run: Resources/Scripts/build.release.sh ios "$RUNNER_TEMP/release/Pineash-unsigned.ipa"
+      - name: Build the Mac package
+        run: Resources/Scripts/build.release.sh macos "$RUNNER_TEMP/release/Pineash-macOS.zip"
+      - name: Write checksums
+        working-directory: ${{ runner.temp }}/release
+        run: shasum -a 256 Pineash-* > SHA256SUMS
+      - name: Attest where the packages were built
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/release/Pineash-*
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "Pineash ${GITHUB_REF_NAME#v}" "$RUNNER_TEMP"/release/*

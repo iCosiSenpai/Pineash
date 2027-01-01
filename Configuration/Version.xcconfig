@@ -1,0 +1,9 @@
+// Version.xcconfig
+// Single source of truth for the app's name and version numbers
+// CI can modify this file to update version for all configurations
+
+// Shown on the Home Screen and wherever the app names itself.
+APP_NAME = Pineash
+
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1

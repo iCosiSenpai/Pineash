@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/iCosiSenpai/Pineash/security/advisories/new
+    about: Never open a public issue for a security problem.
+  - name: Ask a question
+    url: https://github.com/iCosiSenpai/Pineash/discussions
+    about: Help with setup, accounts and signing.
