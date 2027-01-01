@@ -24,7 +24,9 @@ macos)
     destination='generic/platform=macOS'
     products=Release
     # Keeps the sandbox: without a signature there would be no entitlements.
-    signing=(CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual OTHER_CODE_SIGN_FLAGS=)
+    # The hardened runtime only loads libraries signed by the same team, and an
+    # ad-hoc signature has none.
+    signing=(CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual OTHER_CODE_SIGN_FLAGS= ENABLE_HARDENED_RUNTIME=NO)
     ;;
 *)
     echo "unknown platform: $platform" >&2

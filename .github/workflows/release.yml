@@ -31,6 +31,8 @@ jobs:
         run: Resources/Scripts/build.release.sh ios "$RUNNER_TEMP/release/Pineash-unsigned.ipa"
       - name: Build the Mac package
         run: Resources/Scripts/build.release.sh macos "$RUNNER_TEMP/release/Pineash-macOS.zip"
+      - name: Check that the Mac app starts
+        run: Resources/Scripts/check.launch.sh "$RUNNER_TEMP/release/Pineash-macOS.zip"
       - name: Write checksums
         working-directory: ${{ runner.temp }}/release
         run: shasum -a 256 Pineash-* > SHA256SUMS

@@ -49,6 +49,9 @@ jobs:
           persist-credentials: false
       - name: Build without any developer identity
         run: Resources/Scripts/build.release.sh ${{ matrix.platform }} "$RUNNER_TEMP/${{ matrix.file }}"
+      - name: Check that the Mac app starts
+        if: matrix.platform == 'macos'
+        run: Resources/Scripts/check.launch.sh "$RUNNER_TEMP/${{ matrix.file }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.file }}
