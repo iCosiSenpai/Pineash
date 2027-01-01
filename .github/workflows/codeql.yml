@@ -36,7 +36,7 @@ jobs:
         with:
           persist-credentials: false
       # Built first and left out of the analysis: only this repository's code matters.
-      # The destination is generic because CodeQL hides the Mac it runs on.
+      # The destination is generic because under CodeQL the Mac is listed as Intel.
       - name: Build dependencies
         if: matrix.language == 'swift'
         run: |
